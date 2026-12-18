@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>햅삐 송년회</title>
+<style>
+@font-face{font-family:"Ssurround";src:url("Cafe24Ssurround.woff") format("woff");font-display:swap}
+:root{color-scheme:dark;--bg:#0d1a2b;--red:#d7263d;--green:#1f8a4c;--gold:#f2c14e;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b3350 0%,var(--bg) 60%,#070d16 100%);color:var(--ink);
+  font:17px/1.4 "Ssurround",system-ui,sans-serif;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 12px 14px;position:relative;z-index:1}
+h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.05;font-weight:400;letter-spacing:0;text-shadow:0 3px 0 #0008}
+h1 b{color:var(--red);font-weight:400}h1 i{color:#5fd38d;font-style:normal}
+.frame{position:relative;height:min(76vh,calc((100vw - 24px) * 16 / 9));aspect-ratio:9/16;border-radius:18px;overflow:hidden;
+  box-shadow:0 0 0 4px var(--gold),0 0 0 8px var(--red),0 18px 50px #0009;background:#000}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  border:0;background:#0006;color:#fff;font:inherit;font-size:22px;cursor:pointer}
+#play span{display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 0 6px #fff3;padding-left:8px}
+#play span::before{content:"";border-style:solid;border-width:18px 0 18px 30px;border-color:transparent transparent transparent #fff}
+#play:disabled{cursor:wait}#play:disabled span{background:#fff3}
+#play:disabled span::before{border:5px solid #fff;border-top-color:transparent;border-radius:50%;width:34px;height:34px;margin-left:-8px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.bar{width:60%;height:8px;border-radius:4px;background:#fff3;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#play:not(:disabled) .bar{display:none}
+#play:focus-visible{outline:4px solid var(--gold);outline-offset:-6px}
+#play[hidden]{display:none}
+p{margin:0;color:#cfe0f5;font-size:15px}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main>
+  <h1><b>햅삐</b> <i>송년회</i></h1>
+  <div class="frame">
+    <video id="v" src="video.mp4" poster="poster.jpg" preload="metadata" playsinline></video>
+    <button id="play" type="button" aria-label="소리 켜고 영상 재생"><span></span><b id="msg" style="font-weight:400">눌러서 소리 켜고 보기</b></button>
+  </div>
+  <p>삼만원! 올영 상품권! 마니또!</p>
+</main>
+<script>
+{
+  const v = document.getElementById('v'), b = document.getElementById('play'), msg = document.getElementById('msg');
+  b.addEventListener('click', async () => {
+    v.muted = false;
+    try { await v.play(); b.hidden = true; return; } catch (e) {}
+    v.muted = true;
+    try { await v.play(); b.hidden = true; } catch (e) { b.hidden = true; v.controls = true; }
+  });
+  v.addEventListener('click', () => { if (v.muted) { v.muted = false; return; } if (v.paused) v.play(); else v.pause(); });
+  v.addEventListener('ended', () => { b.hidden = false; msg.textContent = '다시 보기'; v.currentTime = 0; });
+  const s = document.getElementById('snow');
+  s.innerHTML = Array.from({length: 40}, () => {
+    const sz = 3 + Math.random() * 5;
+    return `<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(6+Math.random()*8).toFixed(1)}s;animation-delay:-${(Math.random()*14).toFixed(1)}s"></i>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
